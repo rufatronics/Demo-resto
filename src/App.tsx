@@ -23,8 +23,11 @@ import {
   Plus,
   Flame,
   ChefHat,
-  Check
+  Check,
+  TrendingUp,
+  PieChart as PieChartIcon
 } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -586,6 +589,122 @@ const MenuSection = () => {
   );
 };
 
+const PopularDishesSection = () => {
+  const data = [
+    { name: 'Signature Shawarma', value: 45, color: '#D4AF37' },
+    { name: 'Prime Beef Suya', value: 25, color: '#B8860B' },
+    { name: 'Luxury Masa', value: 15, color: '#1A1A1A' },
+    { name: 'Royal Mocktails', value: 10, color: '#8B735B' },
+    { name: 'Others', value: 5, color: '#C0C0C0' },
+  ];
+
+  const CustomTooltip = ({ active, payload }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-white p-4 gold-border rounded-xl shadow-xl">
+          <p className="font-serif font-bold text-luxury-ink">{payload[0].name}</p>
+          <p className="text-xs font-bold text-luxury-gold uppercase tracking-widest">{payload[0].value}% of Orders</p>
+        </div>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <section className="py-32 px-6 bg-white overflow-hidden">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-20">
+        <div className="w-full md:w-1/2 space-y-8">
+          <div>
+            <motion.span 
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 0.6 }}
+              className="text-luxury-gold font-bold uppercase text-xs tracking-[0.4em]"
+            >
+              Sales Insights
+            </motion.span>
+            <h2 className="font-serif text-5xl md:text-7xl font-bold mt-4 leading-tight">
+              Most <span className="text-shimmer italic">Coveted</span> Selections
+            </h2>
+          </div>
+          <p className="text-lg opacity-80 leading-relaxed font-light">
+            Our data-driven approach to culinary excellence ensures we always serve what our guests love most. The Signature Shawarma continues to reign as the ultimate house favorite.
+          </p>
+          <div className="space-y-4">
+            {data.map((item, idx) => (
+              <motion.div 
+                key={idx}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ delay: idx * 0.1 }}
+                className="flex items-center gap-4"
+              >
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
+                <span className="flex-1 font-semibold">{item.name}</span>
+                <span className="font-serif font-bold text-luxury-gold">{item.value}%</span>
+              </motion.div>
+            ))}
+          </div>
+          <div className="pt-8">
+             <div className="inline-flex items-center gap-4 p-4 bg-luxury-cream rounded-2xl border gold-border/10">
+                <div className="w-12 h-12 bg-luxury-gold/10 rounded-xl flex items-center justify-center">
+                   <TrendingUp className="text-luxury-gold" />
+                </div>
+                <div>
+                   <div className="text-[10px] font-bold uppercase tracking-widest opacity-50">Trending Now</div>
+                   <div className="font-bold">24% Increase in Suya Orders</div>
+                </div>
+             </div>
+          </div>
+        </div>
+
+        <div className="w-full md:w-1/2 h-[500px] relative">
+          <div className="absolute inset-0 bg-luxury-gold/5 blur-[80px] rounded-full" />
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={data}
+                cx="50%"
+                cy="50%"
+                innerRadius={120}
+                outerRadius={160}
+                paddingAngle={8}
+                dataKey="value"
+                stroke="none"
+              >
+                {data.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip content={<CustomTooltip />} />
+              <Legend 
+                verticalAlign="bottom" 
+                height={36} 
+                content={({ payload }) => (
+                  <div className="flex justify-center gap-6 pt-10">
+                    {payload?.map((entry: any, index: number) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
+                        <span className="text-[10px] font-bold uppercase tracking-widest opacity-40">{entry.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center p-4 gold-border mb-4 mx-auto shadow-xl">
+                <PieChartIcon className="text-luxury-gold" />
+             </div>
+             <div className="font-serif text-3xl font-bold">100%</div>
+             <div className="text-[10px] uppercase font-bold tracking-widest opacity-40">Luxury Quality</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const ParallaxStory = () => {
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -1007,6 +1126,7 @@ export default function App() {
       <Navbar />
       <Hero />
       <MenuSection />
+      <PopularDishesSection />
       <ShawarmaBuilder />
       <ParallaxStory />
       <Experience />
